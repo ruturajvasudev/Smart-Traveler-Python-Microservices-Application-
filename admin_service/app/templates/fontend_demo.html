@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Modern Travel – Explore Incredible Trips</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --brand:#f37002;          /* primary brand */
+      --brand-dark:#cf5f00;
+      --ink:#111;
+      --muted:#6b7280;
+      --soft:#f7f8fb;
+      --card-shadow: 0 10px 30px rgba(0,0,0,.08);
+    }
+    html,body { height:100%; background:#fff; color:var(--ink); }
+    body{font-family: system-ui,-apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;}
+
+    /* NAVBAR */
+    .navbar{
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      transition: all .25s ease;
+      background: transparent;
+    }
+    .navbar .nav-link, .navbar-brand{ color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.25); }
+    .navbar.scrolled{
+      background:#fff !important; box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    }
+    .navbar.scrolled .nav-link, .navbar.scrolled .navbar-brand{
+      color:var(--ink); text-shadow:none;
+    }
+    .btn-brand{
+      background:var(--brand); color:#fff; border:none; font-weight:700;
+      border-radius:999px; padding:.8rem 1.4rem;
+      box-shadow: 0 10px 20px rgba(243,112,2,.25);
+      transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn-brand:hover{ background:var(--brand-dark); transform: translateY(-2px); box-shadow: 0 14px 26px rgba(243,112,2,.35); }
+
+    /* HERO */
+    .hero{
+      position:relative; height:100svh; width:100%; overflow:hidden;
+    }
+    .hero .carousel, .hero .carousel-inner, .hero .carousel-item{
+      height:100%;
+    }
+    .hero .carousel-item img{
+      width:100%; height:100%; object-fit:cover; filter: saturate(110%);
+      transform: scale(1.04);
+    }
+    .hero .slide-anim .carousel-item.active img{
+      animation: kenburns 9s ease-in-out forwards;
+    }
+    @keyframes kenburns { from{transform:scale(1.06);} to{transform:scale(1.0);} }
+
+    .hero .gradient {
+      position:absolute; inset:0;
+      background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,.15) 100%);
+      pointer-events:none;
+    }
+    .hero-caption{
+      position:absolute; inset-inline:0; bottom:12vh; z-index:3; color:#fff; text-align:center;
+      padding: 0 1rem;
+    }
+    .hero-caption h1{
+      font-weight:800; letter-spacing:.4px; line-height:1.1;
+      font-size: clamp(1.9rem, 3.6vw, 3.4rem);
+      text-shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+    .hero-caption p{
+      font-size: clamp(1rem, 1.6vw, 1.2rem); opacity:.95; margin-bottom: 1rem;
+    }
+    .hero .carousel-indicators [data-bs-target]{
+      width:12px; height:12px; border-radius:50%; border:0;
+      background:#fff; opacity:.6; transition: transform .2s, opacity .2s;
+    }
+    .hero .carousel-indicators .active{
+      opacity:1; transform: scale(1.25); background:#fff;
+    }
+
+    /* SECTION HEADERS */
+    .section-title{
+      font-weight:800; font-size: clamp(1.4rem,2.4vw,2rem);
+    }
+    .section-sub{ color:var(--muted); }
+
+    /* CARDS */
+    .package-card{
+      border:0; border-radius: 18px; overflow:hidden; box-shadow: var(--card-shadow);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .package-card:hover{ transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.12); }
+    .package-media{ position:relative; }
+    .package-media img{ width:100%; height:230px; object-fit:cover; display:block; }
+    .price-badge{
+      position:absolute; left:12px; bottom:12px;
+      background:#fff; color:var(--brand); padding:.4rem .7rem; font-weight:800; border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.12);
+    }
+    .tag-badge{ background: #fff3ea; color:var(--brand); font-weight:600; margin-right:.35rem; }
+
+    /* TESTIMONIALS */
+    .testimonial-quote{
+      font-size:1.05rem; color:#222;
+    }
+    .star{ color:#ffb300; }
+
+    /* OFFERS + CALLBACK */
+    .offer-card{
+      border-radius:18px; box-shadow: var(--card-shadow); border:0; overflow:hidden;
+    }
+    .offer-card .offer-img{ height:160px; object-fit:cover; }
+    .callback-card{ border-radius:18px; box-shadow: var(--card-shadow); }
+    .form-control:focus{ border-color:var(--brand); box-shadow: 0 0 0 .25rem rgba(243,112,2,.15); }
+
+    /* SERVICES */
+    .service{
+      border-radius:18px; background:var(--soft); padding:24px; height:100%;
+      box-shadow: inset 0 0 0 1px #eef0f6;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .service:hover{ background:#fff; transform: translateY(-4px); box-shadow: var(--card-shadow); }
+    .service .icon{
+      width:48px; height:48px; border-radius:12px; display:grid; place-items:center;
+      background: #ffe7d6; color:var(--brand);
+      margin-bottom:10px; font-size:20px;
+    }
+
+    /* MID CAROUSEL */
+    .mini-carousel .carousel-item img{ height:260px; object-fit:cover; border-radius:16px; }
+    .mini-carousel .carousel-indicators [data-bs-target]{
+      background:var(--brand);
+    }
+
+    /* FOOTER */
+    footer{ background:#0e0f12; color:#cbd5e1; }
+    footer a{ color:#e2e8f0; text-decoration:none; }
+    footer a:hover{ color:#fff; }
+
+    /* Fade-in on view */
+    .reveal{ opacity:0; transform: translateY(14px); transition: all .5s ease; }
+    .reveal.show{ opacity:1; transform: none; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg px-3">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-mountain-sun me-2"></i>Modern Travel</a>
+      <button class="navbar-toggler bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#packages">Packages</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#testimonials">Reviews</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#offers">Offers</a></li>
+          <li class="nav-item"><a class="nav-link fw-semibold" href="#services">Services</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-brand" href="#callback">Request Callback</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO FULLSCREEN SLIDESHOW -->
+  <header class="hero">
+    <div id="heroCarousel" class="carousel slide slide-anim" data-bs-ride="carousel" data-bs-interval="6000">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+      </div>
+      <div class="carousel-inner">
+        <!-- Replace image paths with your own hero images -->
+        <div class="carousel-item active">
+          <img src="imgs/img1.jpg" alt="Goa Beach Sunset">
+        </div>
+        <div class="carousel-item">
+          <img src="imgs/img2.jpg" alt="Goa Fort Vista">
+        </div>
+        <div class="carousel-item">
+          <img src="imgs/img3.jpg" alt="Goa Nightlife">
+        </div>
+        <div class="carousel-item">
+          <img src="imgs/img4.jpg" alt="Goa Nightlife">
+        </div>
+      </div>
+      <div class="gradient"></div>
+    </div>
+
+    <!-- HERO CAPTION -->
+    <div class="hero-caption">
+      <div class="container">
+        <span class="badge rounded-pill bg-light text-dark mb-3 px-3 py-2">Limited Seats • Best Price</span>
+        <h1 class="mb-2">5-Day Goa Escape – Sun • Sand • Stories</h1>
+        <p class="mb-4">Beachfront stays, curated experiences, and hassle-free transfers. Starting at just <strong>₹14,999</strong>.</p>
+        <a href="#packages" class="btn btn-brand btn-lg">Book Now</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- PACKAGES (fetch 3 from FastAPI) -->
+  <section id="packages" class="py-5">
+    <div class="container">
+      <div class="d-flex align-items-end justify-content-between mb-3">
+        <div>
+          <h2 class="section-title mb-1">Handpicked Packages</h2>
+          <p class="section-sub mb-0">Top picks for your next getaway</p>
+        </div>
+        <a href="packages.html" class="btn btn-outline-dark">View All</a>
+      </div>
+
+      <div id="packagesRow" class="row g-4">
+        <!-- JS will inject 3 cards here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="py-5 bg-light">
+    <div class="container">
+      <h2 class="section-title text-center mb-4">What Travelers Say</h2>
+      <div id="testiCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="7000">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <div class="row justify-content-center">
+              <div class="col-lg-8">
+                <div class="card p-4 p-md-5 shadow-sm border-0">
+                  <div class="d-flex align-items-center mb-3">
+                    <img src="https://i.pravatar.cc/80?img=12" class="rounded-circle me-3" width="56" height="56" alt="">
+                    <div>
+                      <div class="fw-bold">Aarav Shah</div>
+                      <div class="text-warning">
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star-half-stroke star"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="testimonial-quote mb-0">“Super smooth booking and the itinerary was on point. Loved the beach shack dinner in Goa! Totally worth it.”</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="row justify-content-center">
+              <div class="col-lg-8">
+                <div class="card p-4 p-md-5 shadow-sm border-0">
+                  <div class="d-flex align-items-center mb-3">
+                    <img src="https://i.pravatar.cc/80?img=33" class="rounded-circle me-3" width="56" height="56" alt="">
+                    <div>
+                      <div class="fw-bold">Nisha Menon</div>
+                      <div class="text-warning">
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="testimonial-quote mb-0">“Fantastic service! Airport pickup, stays, tours—everything was seamless. Team was always available on WhatsApp.”</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="row justify-content-center">
+              <div class="col-lg-8">
+                <div class="card p-4 p-md-5 shadow-sm border-0">
+                  <div class="d-flex align-items-center mb-3">
+                    <img src="https://i.pravatar.cc/80?img=25" class="rounded-circle me-3" width="56" height="56" alt="">
+                    <div>
+                      <div class="fw-bold">Rohan Verma</div>
+                      <div class="text-warning">
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-solid fa-star star"></i>
+                        <i class="fa-regular fa-star star"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="testimonial-quote mb-0">“Great value and super responsive. We even customized two days—no hassle at all.”</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="carousel-indicators mt-4 position-static">
+          <button type="button" data-bs-target="#testiCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#testiCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#testiCarousel" data-bs-slide-to="2"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFERS + CALLBACK -->
+  <section id="offers" class="py-5">
+    <div class="container">
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+          <h2 class="section-title mb-3">Exciting Offers</h2>
+          <p class="section-sub">Save big on your next adventure</p>
+          <div class="row g-4">
+            <div class="col-md-6">
+              <div class="card offer-card">
+                <img class="offer-img" src="../static/offers/goa-offer.jpg" alt="">
+                <div class="card-body">
+                  <h5 class="fw-bold">Goa Monsoon Delight</h5>
+                  <p class="mb-2 text-muted">Flat <strong>₹2,000</strong> off • Free breakfast upgrade</p>
+                  <span class="badge rounded-pill" style="background:#fff3ea; color:var(--brand);">Limited Time</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card offer-card">
+                <img class="offer-img" src="../static/offers/ladakh-offer.jpg" alt="">
+                <div class="card-body">
+                  <h5 class="fw-bold">Ladakh SUV Special</h5>
+                  <p class="mb-2 text-muted">Save <strong>₹4,500</strong> • Permit assistance included</p>
+                  <span class="badge rounded-pill" style="background:#fff3ea; color:var(--brand);">Hot Deal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CALLBACK FORM -->
+        <div class="col-lg-5" id="callback">
+          <div class="card callback-card p-4 p-md-5 h-100">
+            <h4 class="fw-bold mb-3">Request a Callback</h4>
+            <form id="callbackForm" class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Your Name</label>
+                <input class="form-control" id="cbName" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input class="form-control" id="cbPhone" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Preferred Time</label>
+                <input type="time" class="form-control" id="cbTime">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Message</label>
+                <textarea class="form-control" id="cbMsg" rows="3" placeholder="Tell us your destination, dates…"></textarea>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-brand w-100">Request Callback</button>
+              </div>
+              <div id="cbStatus" class="small text-success" style="display:none;">Thanks! We’ll call you soon.</div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services" class="py-5 bg-light">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="section-title mb-1">Why Travel With Us</h2>
+        <p class="section-sub">Everything you need, handled expertly</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="service reveal">
+            <div class="icon"><i class="fa-solid fa-headset"></i></div>
+            <h6 class="fw-bold mb-1">24×7 Support</h6>
+            <p class="mb-0 text-muted">We’re always on—before, during, and after your trip.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="service reveal">
+            <div class="icon"><i class="fa-solid fa-bolt"></i></div>
+            <h6 class="fw-bold mb-1">Instant Answers</h6>
+            <p class="mb-0 text-muted">Fast responses via call, WhatsApp, or email.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="service reveal">
+            <div class="icon"><i class="fa-solid fa-ticket-simple"></i></div>
+            <h6 class="fw-bold mb-1">Instant Booking</h6>
+            <p class="mb-0 text-muted">Secure payments and instant confirmations.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="service reveal">
+            <div class="icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h6 class="fw-bold mb-1">Custom Packages</h6>
+            <p class="mb-0 text-muted">Curated trips tailored to your style & budget.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MID-PAGE MINI SLIDESHOW -->
+  <section class="py-5">
+    <div class="container" style="width: 80%;">
+      <div id="miniCarousel" class="carousel slide mini-carousel" data-bs-ride="carousel" data-bs-interval="4500">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#miniCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#miniCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#miniCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <img src="imgs/promo1.jpg" class="d-block w-100" alt="">
+          </div>
+          <div class="carousel-item">
+            <img src="imgs/promo2.jpg" class="d-block w-100" alt="">
+          </div>
+          <div class="carousel-item">
+            <img src="imgs/promo3.jpg" class="d-block w-100" alt="">
+          </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#miniCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#miniCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="pt-5">
+    <div class="container pb-4">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold text-white">Modern Travel</h5>
+          <p class="text-secondary">We craft memorable journeys with transparent pricing, curated stays, and 24×7 support.</p>
+        </div>
+        <div class="col-md-2">
+          <h6 class="text-white">Explore</h6>
+          <ul class="list-unstyled">
+            <li><a href="#packages">Packages</a></li>
+            <li><a href="#offers">Offers</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#callback">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h6 class="text-white">Contact</h6>
+          <ul class="list-unstyled">
+            <li>+91 90000 00000</li>
+            <li>hello@moderntravel.in</li>
+            <li>Goa • Mumbai • Jaipur</li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h6 class="text-white">Follow</h6>
+          <div class="d-flex gap-3">
+            <a href="#"><i class="fa-brands fa-instagram fa-lg"></i></a>
+            <a href="#"><i class="fa-brands fa-facebook fa-lg"></i></a>
+            <a href="#"><i class="fa-brands fa-x-twitter fa-lg"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube fa-lg"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="border-secondary mt-4">
+      <div class="d-flex justify-content-between align-items-center py-3">
+        <small class="text-secondary">© <span id="year"></span> Modern Travel. All rights reserved.</small>
+        <small class="text-secondary">Powered by <span style="color:#fff">FastAPI</span></small>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = "http://localhost:8000"; // ← set your FastAPI base
+    const packagesRow = document.getElementById("packagesRow");
+
+    // NAVBAR SOLID ON SCROLL
+    const navbar = document.querySelector('.navbar');
+    const onScroll = () => {
+      if(window.scrollY > 24) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled');
+    };
+    window.addEventListener('scroll', onScroll); onScroll();
+
+    // FADE-IN OBSERVER
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); });
+    },{ threshold:.2 });
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    // YEAR
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // FETCH 3 PACKAGES
+    async function loadTopPackages(){
+      try{
+        const res = await fetch(`${API_BASE}/packages`);
+        const all = await res.json();
+        const top3 = (all || []).slice(0,3);
+
+        packagesRow.innerHTML = top3.map(pkg=>{
+          const mainImg = (pkg.images && pkg.images.length) ? `../static/images/${pkg.images[0].image_name}` : 'https://via.placeholder.com/800x500?text=No+Image';
+          const tags = (pkg.tags || []).map(t=>`<span class="badge tag-badge">${t.name}</span>`).join("");
+          return `
+            <div class="col-md-6 col-lg-4">
+              <div class="card package-card h-100">
+                <div class="package-media">
+                  <img src="${mainImg}" alt="${pkg.title}">
+                  <div class="price-badge">₹${pkg.price}</div>
+                </div>
+                <div class="card-body">
+                  <h5 class="fw-bold">${pkg.title}</h5>
+                  <p class="text-muted small mb-2">${pkg.subheading || ''}</p>
+                  <div class="mb-2">${tags}</div>
+                  <div class="d-flex align-items-center justify-content-between">
+                    <small class="text-muted"><i class="fa-solid fa-calendar-day me-1"></i>${pkg.start_date} → ${pkg.end_date}</small>
+                    <a href="package_view.html?id=${pkg.id}" class="btn btn-brand btn-sm">View</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      }catch(err){
+        console.error(err);
+        packagesRow.innerHTML = `<div class="col-12"><div class="alert alert-warning">Couldn’t load packages.</div></div>`;
+      }
+    }
+    loadTopPackages();
+
+    // CALLBACK FORM (wire this to your FastAPI endpoint if available)
+    document.getElementById("callbackForm").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const btn = e.submitter; btn.disabled = true;
+      const payload = {
+        name: document.getElementById('cbName').value,
+        phone: document.getElementById('cbPhone').value,
+        time: document.getElementById('cbTime').value,
+        message: document.getElementById('cbMsg').value
+      };
+      try{
+        // TODO: create this endpoint in FastAPI (e.g., POST /callbacks)
+    await fetch(`${API_BASE}/enquiry`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        await new Promise(r=>setTimeout(r,800)); // demo
+        document.getElementById('cbStatus').style.display='block';
+        e.target.reset();
+      }catch(err){
+        alert("Failed to submit. Please try again.");
+      }finally{
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+<!--<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ladakh Tour Packages</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f8f9fa; }
+    .package-card {
+      border-radius: 15px;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .package-card:hover { transform: scale(1.02); }
+    .package-img {
+      height: 200px;
+      object-fit: cover;
+    }
+    .badge-custom {
+      background: #ff5722;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-4">
+    <h1 class="mb-4">Ladakh Tour Packages</h1>
+    <div class="row" id="packages-container">
+      <!-- Packages will be injected here -->
+    </div>
+  </div>
+
+  <script>
+    async function fetchPackages() {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/packages");
+        const data = await res.json();
+
+        const container = document.getElementById("packages-container");
+        container.innerHTML = "";
+
+        data.forEach(pkg => {
+          container.innerHTML += `
+            <div class="col-md-4 mb-4">
+              <div class="card package-card shadow-sm">
+
+                <img src="../static/images/${pkg.images[0].image_name || 'https://via.placeholder.com/400'}" class="card-img-top package-img" alt="${pkg.title}">
+                <div class="card-body">
+                  <h5 class="card-title">${pkg.title}</h5>
+                  <p class="card-text">${pkg.description.substring(0, 100)}...</p>
+                  <span class="badge badge-custom">₹${pkg.price}</span>
+                  <div class="mt-2">
+                    ${(pkg.tags || []).map(t => `<span class="badge bg-secondary">${t.name}</span>`).join(" ")}
+                  </div>
+                  <a href="#" class="btn btn-primary mt-3">View Details</a>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      } catch (err) {
+        console.error("Error fetching packages:", err);
+      }
+    }
+
+    fetchPackages();
+  </script>
+</body>
+</html>
+--!

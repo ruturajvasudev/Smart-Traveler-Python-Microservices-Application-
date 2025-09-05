@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Package Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f9fbfd;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ed6307, #e8f3ff);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .carousel-inner img {
+      height: 440px;
+      object-fit: cover;
+      border-radius: 1rem;
+      transition: transform 0.6s ease-in-out;
+      cursor: pointer;
+    }
+
+    .carousel-item {
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .carousel-indicators{
+        width: 150px;
+        gap: 5px;
+        border-radius: 50%;
+    }
+
+    .carousel-indicators button {
+      height: 5px;
+      background-color: #080808;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    .carousel-indicators .active {
+      background-color: #01070f;
+      transform: scale(1.3);
+      height: 10px;
+    }
+
+    .tag-badge {
+      background: #e3f2fd;
+      color: #0d6efd;
+      margin-right: .3rem;
+      font-weight: 500;
+      border-radius: 20px;
+      padding: .3rem .7rem;
+    }
+
+    .section-card {
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .h-meta {
+      font-size: .95rem;
+      color: #444;
+    }
+
+    .book-btn {
+      font-weight: 700;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #ff7e5f, #f37002);
+      color: white;
+      font-size: 1.1rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .book-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(243,112,2,0.4);
+    }
+
+    .book-btn:active {
+      transform: scale(0.97);
+    }
+
+    .form-control {
+      border-radius: .5rem;
+    }
+
+    h2, h5 {
+      font-weight: 600;
+    }
+
+    /* Blur background when modal open */
+    body.modal-open .container {
+      filter: blur(8px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-4">
+    <a href="packages.html" class="btn btn-link mb-3"><i class="fa-solid fa-arrow-left"></i> Back to packages</a>
+
+    <!-- Header -->
+    <div class="hero mb-4">
+      <h2 id="pkgTitle" class="mb-1"></h2>
+      <p id="pkgSub" class="mb-2 text-muted"></p>
+      <div id="pkgTags" class="mb-1"></div>
+    </div>
+
+    <!-- Images & Facts -->
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div id="pkgCarousel" class="carousel slide carousel-fade section-card" data-bs-ride="carousel">
+          <div class="carousel-indicators" id="carouselIndicators"></div>
+          <div class="carousel-inner" id="carouselInner"></div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#pkgCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#pkgCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class=" section-card h-100">
+        <div style="background-color:  #f37002;padding: 5px; padding-left: 20px;padding-top: 10px;border-radius: 0.375rem;">
+            <h5 class="mb-2">Trip Facts</h5>
+        </div> 
+        <div class="p-4"> 
+        <ul class="list-unstyled h-meta">
+            <li class="mb-3"><i class="fa-solid fa-location-dot me-2"></i><strong>Route:</strong> <span id="route"></span></li>
+            <li class="mb-3"><i class="fa-solid fa-calendar-days me-2"></i><strong>Dates:</strong> <span id="dates"></span></li>
+            <li class="mb-3"><i class="fa-regular fa-hourglass-half me-2"></i><strong>Duration:</strong> <span id="duration"></span></li>
+            <li class="mb-3"><i class="fa-solid fa-indian-rupee-sign me-2"></i><strong>Price:</strong> <span id="price"></span></li>
+            <li class="mb-3"><i class="fa-solid fa-user-group me-2"></i><strong>Batch Size:</strong> <span id="size"></span></li>
+            <li class="mb-3"><i class="fa-regular fa-calendar-check me-2"></i><strong>Last Registration:</strong> <span id="lastReg"></span></li>
+            <li class="mb-3"><i class="fa-solid fa-signal me-2"></i><strong>Status:</strong> <span id="status"></span></li>
+          </ul>
+
+          <button id="bookBtn" class="book-btn w-100 mt-3">
+            Book this package <i class="fa-solid fa-plane-departure ms-2"></i>
+          </button>
+</div>
+          <!-- Booking Form -->
+          <form id="bookingForm" class="p-4 mt-3" style="display:none;">
+            <input type="hidden" id="package_id">
+            <div class="mb-3">
+              <input class="form-control" placeholder="Full Name" id="cust_name" required>
+            </div>
+            <div class="mb-3">
+              <input class="form-control" placeholder="Phone" id="cust_phone" required>
+            </div>
+            <div class="mb-3">
+              <input class="form-control" placeholder="Email" id="cust_email" required>
+            </div>
+            
+            <div class="mb-3">
+              <input type="number" placeholder="Traveller Count (Adult)" class="form-control" id="cust_adult" value="1" min="1" required>
+            </div>
+            <div class="mb-3">
+              <input class="form-control" placeholder="Traveller Count (Child)" id="cust_child">
+            </div>
+            <div class="mb-3">
+              <textarea type="text" placeholder="Any Message or explectation" class="form-control" id="cust_message"></textarea>
+          </div>  
+            <button class="btn w-100 p-3" type="submit" style="background-color:  #f37002;">Confirm Booking</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="mt-4 p-4 section-card">
+      <h5 class="mb-3">Description</h5>
+      <p id="descriptionText" class="mb-0"></p>
+    </div>
+  </div>
+
+  <!-- Fullscreen Gallery Modal -->
+  <div class="modal fade" id="galleryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content" style="background: rgba(0,0,0,0.9);">
+        <div class="modal-body p-0 d-flex align-items-center justify-content-center">
+          <div id="galleryCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner" id="galleryInner"></div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+    const params = new URLSearchParams(window.location.search);
+    const packageId = params.get("id");
+
+    async function loadPackage() {
+      const res = await fetch(`${API_BASE}/packages/${packageId}`);
+      if (!res.ok) {
+        alert("Package not found");
+        return;
+      }
+      const pkg = await res.json();
+
+      // Title & tags
+      document.getElementById("pkgTitle").innerText = pkg.title || "";
+      document.getElementById("pkgSub").innerText = pkg.subheading || "";
+      document.getElementById("pkgTags").innerHTML =
+        (pkg.tags || []).map(t => `<span class="badge tag-badge">${t.name}</span>`).join("");
+
+      // Carousel
+      const imgs = (pkg.images || []);
+      const inner = document.getElementById("carouselInner");
+      const indicators = document.getElementById("carouselIndicators");
+
+      if (imgs.length) {
+        inner.innerHTML = imgs.map((img, idx) => `
+          <div class="carousel-item ${idx === 0 ? 'active' : ''}">
+            <img src="../static/images/${img.image_name}" class="d-block w-100" alt="${pkg.title}">
+          </div>`).join("");
+
+        indicators.innerHTML = imgs.map((_, idx) => `
+          <button type="button" data-bs-target="#pkgCarousel" data-bs-slide-to="${idx}" 
+            class="${idx === 0 ? 'active' : ''}" aria-label="Slide ${idx+1}"></button>
+        `).join("");
+
+        // Open gallery on click
+        document.querySelectorAll("#carouselInner img").forEach((img, idx) => {
+          img.addEventListener("click", () => openGallery(imgs, idx));
+        });
+      } else {
+        inner.innerHTML = `
+          <div class="carousel-item active">
+            <img src="https://via.placeholder.com/1200x440?text=No+Image" class="d-block w-100">
+          </div>`;
+      }
+
+      // Facts
+      document.getElementById("route").innerText = `${pkg.source} → ${pkg.destination}`;
+      document.getElementById("dates").innerText = `${pkg.start_date} to ${pkg.end_date}`;
+      document.getElementById("duration").innerText = `${pkg.number_days} Days / ${pkg.number_nights} Nights`;
+      document.getElementById("price").innerText = `₹${pkg.price} per person`;
+      document.getElementById("size").innerText = pkg.size;
+      document.getElementById("lastReg").innerText = pkg.last_reg_date;
+      document.getElementById("status").innerText = pkg.status;
+      document.getElementById("descriptionText").innerText = pkg.description || "";
+
+      document.getElementById("package_id").value = pkg.id;
+    }
+
+    // Open fullscreen gallery
+    function openGallery(imgs, startIndex) {
+      const galleryInner = document.getElementById("galleryInner");
+      galleryInner.innerHTML = imgs.map((img, idx) => `
+        <div class="carousel-item ${idx === startIndex ? 'active' : ''}">
+          <img src="../static/images/${img.image_name}" class="d-block w-100" style="max-height: 90vh; object-fit: contain;">
+        </div>
+      `).join("");
+
+      const modal = new bootstrap.Modal(document.getElementById("galleryModal"));
+      modal.show();
+    }
+
+    // Toggle booking form
+    document.getElementById("bookBtn").addEventListener("click", () => {
+      const form = document.getElementById("bookingForm");
+      form.style.display = form.style.display === "none" ? "block" : "none";
+    });
+
+    // Submit booking
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        packageId: parseInt(document.getElementById("package_id").value),
+        name: document.getElementById("cust_name").value,
+        phone: document.getElementById("cust_phone").value,
+        email:document.getElementById("cust_email").value,
+        adult: String(document.getElementById("cust_adult").value),
+        children:String(document.getElementById("cust_child").value),
+        message:document.getElementById("cust_message").value
+      };
+      console.log("payload:",payload);
+      const res = await fetch(`${API_BASE}/bookings`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        alert("Booking submitted! We will contact you soon.");
+        e.target.reset();
+        e.target.style.display = "none";
+      } else {
+        alert("Failed to submit booking");
+      }
+    });
+
+    loadPackage();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

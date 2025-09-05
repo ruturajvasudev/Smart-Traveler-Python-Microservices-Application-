@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attach Tags to Package</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    body { background: #f7fbff; }
+    .card { border-radius: 1rem; box-shadow: 0 0 20px rgba(0,0,0,0.08); }
+    .chip {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .25rem .75rem; border-radius: 999px; background: #e3f2fd; margin: .25rem;
+      font-weight: 500;
+    }
+    .chip .remove { cursor: pointer; font-weight: 700; }
+    .suggestions {
+      position: absolute; z-index: 1000; width: 100%;
+      background: white; border: 1px solid #ddd; border-top: none; max-height: 200px; overflow-y: auto;
+      border-bottom-left-radius: .5rem; border-bottom-right-radius: .5rem;
+    }
+    .suggestion-item { padding: .5rem .75rem; cursor: pointer; }
+    .suggestion-item:hover { background: #f1f5f9; }
+    .muted { color: #6c757d; font-size: .875rem; }
+  </style>
+</head>
+<body class="d-flex justify-content-center align-items-center vh-100">
+  <div class="card p-4" style="max-width: 720px; width: 100%;">
+    <h4 class="mb-3 text-primary fw-bold">Attach Tags</h4>
+    <p class="muted mb-3">Start typing to search tags. Press Enter or comma to add a new one. Click a suggestion to select. Selected tags appear below — click ✕ to remove.</p>
+
+    <div class="mb-3 position-relative">
+      <label class="form-label">Tags</label>
+      <input type="text" id="tagInput" class="form-control" placeholder="e.g. Desert, Culture, Art" autocomplete="off" />
+      <div id="suggestions" class="suggestions d-none"></div>
+    </div>
+
+    <div id="chips" class="mb-3"></div>
+
+    <div class="d-flex gap-2">
+      <button id="saveBtn" class="btn btn-success">Save Tags</button>
+      <a id="skipBtn" class="btn btn-outline-secondary">Skip</a>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000"; // adjust if different
+    const params = new URLSearchParams(window.location.search);
+    const packageId = params.get("package_id");
+
+    if (!packageId) {
+      alert("Missing package_id in URL");
+      // You could redirect back to packages list here
+    }
+
+    const tagInput = document.getElementById("tagInput");
+    const suggestionsBox = document.getElementById("suggestions");
+    const chips = document.getElementById("chips");
+    const saveBtn = document.getElementById("saveBtn");
+    const skipBtn = document.getElementById("skipBtn");
+
+    // Selected tags state: array of { id?: number, name: string }
+    let selected = [];
+
+    // Load existing tags for this package (if any)
+    (async function loadExisting() {
+      try {
+        const res = await fetch(`${API_BASE}/tags/packages/${packageId}`);
+        if (res.ok) {
+          const tags = await res.json();
+          tags.forEach(t => addChip({ id: t.id, name: t.name }));
+        }
+      } catch (e) { console.error(e); }
+    })();
+
+    // Debounce helper
+    function debounce(fn, wait=250) {
+      let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+    }
+
+    // Render suggestions
+    function showSuggestions(items) {
+      suggestionsBox.innerHTML = "";
+      if (!items.length) {
+        suggestionsBox.classList.add("d-none");
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "suggestion-item";
+        div.textContent = item.name;
+        div.onclick = () => {
+          addChip({ id: item.id, name: item.name });
+          tagInput.value = "";
+          suggestionsBox.classList.add("d-none");
+        };
+        suggestionsBox.appendChild(div);
+      });
+      suggestionsBox.classList.remove("d-none");
+    }
+
+    const searchTags = debounce(async (term) => {
+      term = term.trim();
+      if (!term) { suggestionsBox.classList.add("d-none"); return; }
+      try {
+        const res = await fetch(`${API_BASE}/tags/search?q=${encodeURIComponent(term)}`);
+        if (!res.ok) throw new Error("search failed");
+        const data = await res.json();
+        // Filter out tags already selected
+        const names = new Set(selected.map(s => s.name.toLowerCase()));
+        const filtered = data.filter(d => !names.has(d.name.toLowerCase()));
+        showSuggestions(filtered);
+      } catch (e) {
+        console.error(e);
+        suggestionsBox.classList.add("d-none");
+      }
+    }, 250);
+
+    tagInput.addEventListener("input", (e) => {
+      searchTags(e.target.value);
+    });
+
+    // Add new tag on Enter or comma
+    tagInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        const name = tagInput.value.trim().replace(/,+$/, "");
+        if (name) {
+          addChip({ name }); // no id → new tag candidate
+          tagInput.value = "";
+          suggestionsBox.classList.add("d-none");
+        }
+      }
+      if (e.key === "Escape") {
+        suggestionsBox.classList.add("d-none");
+      }
+    });
+
+    // Add a chip if not already present
+    function addChip(tag) {
+      const exists = selected.find(t => t.name.toLowerCase() === tag.name.toLowerCase());
+      if (exists) return;
+
+      selected.push(tag);
+
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.dataset.name = tag.name;
+      if (tag.id) chip.dataset.id = tag.id;
+
+      const label = document.createElement("span");
+      label.textContent = tag.name;
+
+      const remove = document.createElement("span");
+      remove.className = "remove";
+      remove.textContent = "✕";
+      remove.title = "Remove";
+      remove.onclick = () => {
+        chips.removeChild(chip);
+        selected = selected.filter(t => t.name.toLowerCase() !== tag.name.toLowerCase());
+      };
+
+      chip.appendChild(label);
+      chip.appendChild(remove);
+      chips.appendChild(chip);
+    }
+
+    // Save tags: send names only; backend will upsert + attach
+    saveBtn.addEventListener("click", async () => {
+      if (!packageId) return alert("Missing package_id");
+      const names = selected.map(s => s.name);
+      if (!names.length) return alert("Please add at least one tag, or Skip.");
+
+      try {
+        const res = await fetch(`${API_BASE}/tags/packages/${packageId}/attach`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ names })
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          console.error(text);
+          return alert("Failed to attach tags.");
+        }
+        const attached = await res.json();
+        alert("Tags inserted successfully!");
+        // Optionally go to next step:
+        // window.location.href = `/some-next-step.html?package_id=${packageId}`;
+      } catch (e) {
+        console.error(e);
+        alert("Network error while attaching tags.");
+      }
+    });
+
+    // Skip → go wherever you want next
+    skipBtn.href = `/some-next-step.html?package_id=${packageId}`;
+  </script>
+</body>
+</html>

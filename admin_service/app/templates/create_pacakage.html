@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Travel Packages</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { background: #f4f7fa; font-family: 'Poppins',sans-serif;}
+    .card { color:black; border-radius: 1rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .carousel-inner img { height: 250px; object-fit: cover; border-radius: .75rem; }
+    .tag-badge { background: #e3f2fd; color: #0d6efd; margin-right: .25rem; }
+    .price { font-size: 1.2rem; font-weight: bold; color: #28a745; }
+    .muted { color: #0d0f11; font-size: .9rem; }
+    .view_btn{
+        color:white;
+        background-color:#f37002;
+        padding: 10px;
+        font-weight: bold;
+        font-size:medium;
+        cursor: pointer;
+    }
+    .deactivate_btn{
+        color:#f37002;
+        background-color:white;
+        padding: 10px;
+        border: 2px solid #f37002;
+        font-weight: bold;
+        font-size:medium;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <h2 class="mb-4 fw-bold text-center">Available Travel Packages</h2>
+    <div id="packagesList" class="row g-4"></div>
+  </div>
+
+  <!-- Bootstrap Modal -->
+  <div class="modal fade" id="packageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Package Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Content filled dynamically -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" id="editBtn" class="btn btn-primary">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+    let selectedPackageId = null; // store current package id
+
+    async function loadPackages() {
+      const res = await fetch(`${API_BASE}/packages`);
+      const data = await res.json();
+      renderPackages(data);
+    }
+
+    function renderPackages(packages) {
+      const container = document.getElementById("packagesList");
+      container.innerHTML = "";
+
+      packages.forEach(pkg => {
+        const carouselId = `carousel-${pkg.id}`;
+        const images = pkg.images.length > 0 
+          ? pkg.images.map((img, idx) => `
+              <div class="carousel-item ${idx===0 ? 'active' : ''}">
+                <img src="../static/images/${img.image_name}" class="d-block w-100" alt="${pkg.title}">
+              </div>`).join("")
+          : `<div class="carousel-item active">
+              <img src="https://via.placeholder.com/800x250?text=No+Image" class="d-block w-100">
+            </div>`;
+
+        const tags = pkg.tags.map(t => `<span class="badge tag-badge">${t.name}</span>`).join("");
+
+        const card = `
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div id="${carouselId}" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">${images}</div>
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">${pkg.title}</h5>
+                <p class="text-muted">${pkg.subheading}</p>
+                <div class="mb-2">${tags}</div>
+                <p class="price">₹${pkg.price} / per person</p>
+                <p class="muted"><i class="fa-solid fa-location-dot"></i> ${pkg.source} → ${pkg.destination}</p>
+                <p class="muted"><i class="fa-solid fa-calendar-day"></i> ${pkg.start_date} to ${pkg.end_date}</p>
+                <div class="d-flex gap-3">
+                    <div class="btn view_btn w-100" onclick="openPackageModal(${pkg.id})">
+                      View <i class="fa-solid fa-angles-right"></i>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        container.innerHTML += card;
+      });
+    }
+
+    async function openPackageModal(id) {
+      selectedPackageId = id;
+      const res = await fetch(`${API_BASE}/packages/${id}`);
+      const pkg = await res.json();
+
+      const images = pkg.images.length > 0
+        ? pkg.images.map(img => `<img src="../static/images/${img.image_name}" class="img-fluid mb-2 rounded">`).join("")
+        : `<img src="https://via.placeholder.com/800x250?text=No+Image" class="img-fluid mb-2 rounded">`;
+
+      const tags = pkg.tags.map(t => `<span class="badge tag-badge">${t.name}</span>`).join("");
+
+      document.getElementById("modalTitle").innerText = pkg.title;
+      document.getElementById("modalBody").innerHTML = `
+        <p><strong>Subheading:</strong> ${pkg.subheading}</p>
+        <p><strong>Description:</strong> ${pkg.description}</p>
+        <p>${images}</p>
+        <p><strong>Tags:</strong> ${tags}</p>
+        <p><strong>Price:</strong> ₹${pkg.price}</p>
+        <p><strong>Source:</strong> ${pkg.source}</p>
+        <p><strong>Destination:</strong> ${pkg.destination}</p>
+        <p><strong>Duration:</strong> ${pkg.number_days} Days / ${pkg.number_nights} Nights</p>
+        <p><strong>Start:</strong> ${pkg.start_date}, <strong>End:</strong> ${pkg.end_date}</p>
+        <p><strong>Last Registration:</strong> ${pkg.last_reg_date}</p>
+        <p><strong>Status:</strong> ${pkg.status}</p>
+      `;
+
+      const modal = new bootstrap.Modal(document.getElementById("packageModal"));
+      modal.show();
+    }
+
+    // Redirect to edit page
+    document.getElementById("editBtn").addEventListener("click", function() {
+      if (selectedPackageId) {
+        window.location.href = `edit_package.html?id=${selectedPackageId}`;
+      }
+    });
+
+    loadPackages();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
